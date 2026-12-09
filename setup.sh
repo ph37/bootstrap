@@ -21,7 +21,7 @@ fi
 
 # Homebrew
 if [ ! -x /opt/homebrew/bin/brew ]; then
-    NONINTERACTIVE=1 /bin/bash -c \
+    /bin/bash -c \
 	    "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 else
 	echo "Homebrew already installed"
@@ -29,6 +29,12 @@ fi
 eval "$(/opt/homebrew/bin/brew shellenv)"
 brew update
 brew upgrade --yes
+
+if ! command -v git >/dev/null 2>&1; then
+    brew install git
+else
+    echo "Git is already installed: $(git --version)"
+fi
 
 echo "CHECKING SOFTWAREUPDATE"
 sudo softwareupdate -ia --verbose
@@ -97,16 +103,27 @@ echo "sign in through the browser and keep Mail enabled"
 open "$ACCOUNTS_SETTINGS"
 read -r -p "Press enter once it's added... " _ < /dev/tty
 
-if ! brew autoupdate status 2>&1 | grep -qi "installed and running"; then
-  brew autoupdate start 12h --upgrade --cleanup --immediate --sudo
+echo "SETTING UP CHEZMOI DOTFILES"
+
+if ! command -v chezmoi >/dev/null 2>&1; then
+    brew install chezmoi
+else
+    echo "Chezmoi is already installed"
 fi
 
-echo "SETTING UP CHEZMOI DOTFILES"
-brew install chezmoi
 if [ ! -d "$HOME/.local/share/chezmoi/.git" ]; then
   GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new" \
     chezmoi init --apply git@github.com:ph37/dotfiles.git
 fi
 
 brew bundle install --file="$HOME/Brewfile"
+
+echo "Setting up brew autoupdate to run every 12 hours"
+if ! brew autoupdate status 2>&1 | grep -qi "installed and running"; then
+  brew autoupdate start 12h --upgrade --cleanup --immediate --sudo
+fi
+
+if [ ! "$(xattr -p 'com.apple.fileprovider.pinned#PX' "$HOME/Documents")" = "1" ]; then 
+   echo "Warning: Documents folder does not have keep downloaded flag set"
+fi
 
