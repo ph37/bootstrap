@@ -119,6 +119,13 @@ if ! brew autoupdate status 2>&1 | grep -qi "installed and running"; then
   brew autoupdate start 12h --upgrade --cleanup --immediate --sudo
 fi
 
+# Disable click on desktop to show files
+defaults write "com.apple.WindowManager" EnableStandardClickToShowDesktop --bool false
+
+
+# Clone bootstrap repo
+git clone git@github.com:ph37/bootstrap.git
+
 if [ ! "$(xattr -p 'com.apple.fileprovider.pinned#PX' "$HOME/Documents")" = "1" ]; then 
    echo "Warning: Documents folder does not have keep downloaded flag set"
 fi
