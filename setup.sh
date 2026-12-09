@@ -12,14 +12,8 @@ profile_installed() {
     profiles list 2> /dev/null | grep -qF "$PROFILE_IDENTIFIER"
 }
 
-# Oh My Zsh!
-if [ ! -e ".oh-my-zsh" ]; then
-    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
-else
-    echo "Oh-My-Zsh! already installed"
-fi
-
 # Homebrew
+
 if [ ! -x /opt/homebrew/bin/brew ]; then
     /bin/bash -c \
 	    "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
@@ -29,11 +23,13 @@ fi
 eval "$(/opt/homebrew/bin/brew shellenv)"
 brew update
 brew upgrade --yes
+brew install git
 
-if ! command -v git >/dev/null 2>&1; then
-    brew install git
+# Oh My Zsh!
+if [ ! -e ".oh-my-zsh" ]; then
+    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
 else
-    echo "Git is already installed: $(git --version)"
+    echo "Oh-My-Zsh! already installed"
 fi
 
 echo "CHECKING SOFTWAREUPDATE"
